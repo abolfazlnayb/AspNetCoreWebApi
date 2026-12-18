@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AspNetCoreWebApi.Controllers
@@ -55,7 +55,7 @@ namespace AspNetCoreWebApi.Controllers
                 return BadRequest(CreateError("Invalid payload", "Request body cannot be empty."));
             }
 
-            var normalizedName = request.Name.Trim();
+            var normalizedName = (request.Name ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(normalizedName))
             {
                 return BadRequest(CreateError("Validation failed", "Name cannot be empty or whitespace."));
@@ -96,7 +96,7 @@ namespace AspNetCoreWebApi.Controllers
                     $"Route id ({id}) does not match body id ({request.Id.Value})."));
             }
 
-            var normalizedName = request.Name.Trim();
+            var normalizedName = (request.Name ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(normalizedName))
             {
                 return BadRequest(CreateError("Validation failed", "Name cannot be empty or whitespace."));
@@ -144,5 +144,21 @@ namespace AspNetCoreWebApi.Controllers
                 Instance = HttpContext.Request.Path
             };
         }
+    }
+
+    public class ItemCreateRequest
+    {
+        [Required(ErrorMessage = "Name is required.")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "Name must be between 2 and 100 characters.")]
+        public string Name { get; set; } = string.Empty;
+    }
+
+    public class ItemUpdateRequest
+    {
+        public int? Id { get; set; }
+
+        [Required(ErrorMessage = "Name is required.")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "Name must be between 2 and 100 characters.")]
+        public string Name { get; set; } = string.Empty;
     }
 }
